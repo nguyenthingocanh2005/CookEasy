@@ -1,0 +1,10 @@
+0 Bánh bao
+1 Bánh bèo
+2 Bánh bò
+3 Bánh bột lọc
+4 Bánh căn
+5 Bánh canh
+6 Bánh còng
+7 Bánh cuốn
+8 Bánh chưng
+9 Bánh da lợn
