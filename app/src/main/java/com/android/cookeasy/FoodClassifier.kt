@@ -33,7 +33,7 @@ class FoodClassifier(context: Context) {
         Log.d("MODEL", "inputShape=${inputShape.contentToString()}")
         Log.d("MODEL", "outputShape=${outputShape.contentToString()}")
 
-        labels = context.assets.open("labels.txt")
+        labels = context.assets.open("food_labels.txt")
             .bufferedReader()
             .readLines()
     }

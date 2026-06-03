@@ -6,16 +6,10 @@ import android.view.View
 //import android.view.WindowInsetsAnimation
 import android.widget.*
 import androidx.fragment.app.Fragment
-import com.google.gson.Gson
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
-//import retrofit2.*
-import retrofit2.Call
-import retrofit2.Callback
-import retrofit2.Response
-import retrofit2.Retrofit
-import retrofit2.converter.gson.GsonConverterFactory
-import okhttp3.RequestBody
+import com.google.ai.client.generativeai.GenerativeModel
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 
 
 class AIFragment : Fragment(R.layout.fragment_ai) {
@@ -80,64 +74,42 @@ class AIFragment : Fragment(R.layout.fragment_ai) {
         diet: String,
         onResult: (String) -> Unit
     ) {
-        //định dạng yêu cầu cho API
-        val userPrompt = """
+
+        val prompt = """
         Hãy tạo công thức nấu ăn chi tiết dựa trên:
+
         - Nguyên liệu: $ingredients
         - Khẩu phần: $portion
         - Ẩm thực: $cuisine
         - Mức độ: $level
         - Chế độ ăn: $diet
+
+        Trình bày đẹp và dễ đọc.
     """.trimIndent()
 
-        //danh sách các tin nhắn để gửi đến API: system định nghĩa vai trò AI, user là nội dung yêu cầu
-        val messages = listOf(
-            ChatMessage("system", "Bạn là đầu bếp AI tạo công thức nấu ăn chi tiết."),
-            ChatMessage("user", userPrompt)
+        val generativeModel = GenerativeModel(
+            modelName = "gemini-2.5-flash",
+            apiKey = BuildConfig.GEMINI_API_KEY
         )
 
-        //tạo ChatRequest
-        val request = ChatRequest("openai/gpt-3.5-turbo", messages)
-        //chuyển đổi đối tượng ChatRequest thành chuỗi JSON
-        val gson = Gson()
-        val json = gson.toJson(request)
-        val mediaType = "application/json".toMediaType()
-        //chuyển đổi chuỗi JSON thành đối tượng RequestBody
-        val requestBody = json.toRequestBody(mediaType)
+        CoroutineScope(Dispatchers.IO).launch {
 
-        //tạo đối tượng Retrofit để gọi API
-        val retrofit = Retrofit.Builder()
-            //địa chỉ API
-            .baseUrl("https://openrouter.ai/api/")
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
+            try {
 
-        val api = retrofit.create(OpenAIApi::class.java)
-        //openrouter
-        //Lấy API từ BuildConfig để tránh chia sẻ khóa API
-        val apiKey = "Bearer ${BuildConfig.OPENAI_API_KEY}"
+                val response = generativeModel.generateContent(prompt)
 
-        //gọi hàm generateRecipe để gửi yêu cầu đến API (định nghĩa trong interface OpnAIApi)
-        val call = api.generateRecipe(apiKey, requestBody)
+                val text = response.text ?: "Không có phản hồi"
 
-        //gọi phương thức enqueue để thực hiện yêu cầu và xử lý kết quả
-        call.enqueue(object : Callback<ChatResponse> {
+                requireActivity().runOnUiThread {
+                    onResult(text)
+                }
 
-            override fun onResponse(
-                call: Call<ChatResponse>,
-                response: Response<ChatResponse>
-            ) {
-                if (response.isSuccessful) {
-                    val reply = response.body()?.choices?.firstOrNull()?.message?.content
-                    onResult(reply ?: "Không có phản hồi từ AI.")
-                } else {
-                    onResult("❌ Lỗi API : ${response.code()} - ${response.message()}")
+            } catch (e: Exception) {
+
+                requireActivity().runOnUiThread {
+                    onResult("❌ Gemini Error: ${e.localizedMessage}")
                 }
             }
-
-            override fun onFailure(call: Call<ChatResponse>, t: Throwable) {
-                onResult("❌ Lỗi kết nối: ${t.localizedMessage}")
-            }
-        })
+        }
     }
 }

@@ -16,10 +16,7 @@ import android.widget.TextView
 import org.json.JSONObject
 import org.json.JSONArray
 import kotlinx.coroutines.*
-import okhttp3.*
-import okhttp3.MediaType.Companion.toMediaType
-import okhttp3.RequestBody.Companion.toRequestBody
-import android.graphics.BitmapFactory
+import com.google.ai.client.generativeai.GenerativeModel
 import android.os.Build
 import android.provider.MediaStore
 import com.android.cookeasy.ai.FoodClassifier
@@ -130,20 +127,24 @@ class AIResultsActivity : AppCompatActivity() {
             val real = aiRecipesMap[name]
 
             if (real != null) {
+
                 showDetail(real, uri)
+
             } else {
+
                 pendingLabel = name
-                Toast.makeText(this, "Đang tạo công thức, vui lòng đợi...", Toast.LENGTH_SHORT).show()
+
+                Toast.makeText(
+                    this,
+                    "Đang tạo công thức, vui lòng đợi...",
+                    Toast.LENGTH_SHORT
+                ).show()
+
+                callAIWithLabel(name, uri)
             }
         }
 
         recyclerView.adapter = adapterAI
-
-        // ================= CALL GPT =================
-        top3.forEach { (labelRaw, _) ->
-            val cleanLabel = labelRaw.replace(Regex("^\\d+\\s*"), "")
-            callAIWithLabel(cleanLabel, uri)
-        }
     }
 
     private fun uriToBase64(uri: Uri): String {
@@ -158,7 +159,9 @@ class AIResultsActivity : AppCompatActivity() {
     }
 
     private fun callAIWithLabel(label: String, uri: Uri) {
+
         CoroutineScope(Dispatchers.IO).launch {
+
             try {
 
                 val prompt = """
@@ -188,34 +191,18 @@ class AIResultsActivity : AppCompatActivity() {
                     Món ăn là: $label
                     """.trimIndent()
 
-                val json = JSONObject()
-                json.put("model", "openai/gpt-4o-mini")
+                val generativeModel = GenerativeModel(
+                    modelName = "gemini-2.5-flash",
+                    apiKey = BuildConfig.GEMINI_API_KEY
+                )
 
-                val messages = JSONArray()
+                val response = generativeModel.generateContent(prompt)
 
-                val user = JSONObject()
-                user.put("role", "user")
-                user.put("content", prompt)
+                val text = response.text ?: ""
 
-                messages.put(user)
-                json.put("messages", messages)
+                Log.d("GEMINI_DEBUG", text)
 
-                val request = Request.Builder()
-                    .url("https://openrouter.ai/api/v1/chat/completions")
-                    .addHeader("Authorization", "Bearer ${BuildConfig.OPENAI_API_KEY}")
-                    .addHeader("HTTP-Referer", "https://cookeasy.app")
-                    .addHeader("X-Title", "CookEasy")
-                    .post(json.toString().toRequestBody("application/json".toMediaType()))
-                    .build()
-
-                val response = OkHttpClient().newCall(request).execute()
-                val body = response.body?.string()
-
-                Log.d("GPT_DEBUG", body ?: "null")
-
-                if (body != null) {
-                    parseAI(body, uri, label)
-                }
+                parseAI(text, uri, label)
 
                 runOnUiThread {
                     tvLoading.visibility = View.VISIBLE
@@ -223,18 +210,24 @@ class AIResultsActivity : AppCompatActivity() {
                 }
 
             } catch (e: Exception) {
+
                 e.printStackTrace()
+
+                runOnUiThread {
+                    Toast.makeText(
+                        this@AIResultsActivity,
+                        "Gemini Error: ${e.localizedMessage}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
             }
         }
     }
 
     private fun parseAI(json: String, uri: Uri, label: String) {
         try {
-            val content = JSONObject(json)
-                .getJSONArray("choices")
-                .getJSONObject(0)
-                .getJSONObject("message")
-                .getString("content")
+
+            val content = json
 
             val clean = content
                 .replace("```json", "")

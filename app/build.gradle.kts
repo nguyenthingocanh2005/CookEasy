@@ -25,8 +25,13 @@ android {
         versionName = "1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
-        val openAIKey = localProperties["OPENAI_API_KEY"] as? String ?: ""
-        buildConfigField("String", "OPENAI_API_KEY", "\"$openAIKey\"")
+        val geminiKey = localProperties["GEMINI_API_KEY"] as? String ?: ""
+
+        buildConfigField(
+            "String",
+            "GEMINI_API_KEY",
+            "\"$geminiKey\""
+        )
     }
 
     buildFeatures {
@@ -115,6 +120,8 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:3.0.0")
     implementation("com.squareup.retrofit2:converter-gson:3.0.0")
 
+    //Gemini API
+    implementation("com.google.ai.client.generativeai:generativeai:0.9.0")
 
     // Testing
     implementation(libs.androidx.monitor)

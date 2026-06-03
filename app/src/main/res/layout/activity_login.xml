@@ -17,8 +17,8 @@
             android:id="@+id/ivLogo"
             android:layout_width="200dp"
             android:layout_height="200dp"
-            android:src="@drawable/logo"
-            android:contentDescription="ChefShare Logo"
+            android:src="@drawable/logo_chefai"
+            android:contentDescription="ChefAI Logo"
             android:layout_gravity="center"
             android:layout_marginBottom="40dp" />
 

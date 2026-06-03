@@ -202,10 +202,15 @@ class CameraActivity : AppCompatActivity() {
     // ================= NAVIGATION =================
 
     private fun goToResult(uri: Uri) {
-        val intent = Intent(this, AIResultsActivity::class.java)
-        intent.putExtra("imageUri", uri.toString())
-        intent.putExtra("mode", detectMode) // 👈 QUAN TRỌNG
-        startActivity(intent)
-        //finish()
+
+        if (detectMode == "food") {
+            val intent = Intent(this, AIResultsActivity::class.java)
+            intent.putExtra("imageUri", uri.toString())
+            startActivity(intent)
+        } else {
+            val intent = Intent(this, IngredientResultsActivity::class.java)
+            intent.putExtra("imageUri", uri.toString())
+            startActivity(intent)
+        }
     }
 }

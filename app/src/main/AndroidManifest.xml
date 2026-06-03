@@ -74,6 +74,10 @@
         <activity android:name=".NotificationActivity" />
         <activity android:name=".CameraActivity"/>
         <activity android:name=".AIResultsActivity"/>
+        <activity
+            android:name=".IngredientResultsActivity"
+            android:exported="false" />
+        <activity android:name=".IngredientDetailActivity"/>
     </application>
 
 </manifest>

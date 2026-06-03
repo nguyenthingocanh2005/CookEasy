@@ -48,7 +48,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Đăng ký gói CookEasy Premium để..."
+                android:text="Đăng ký gói ChefAI Premium để..."
                 android:textAlignment="center"
                 android:textStyle="bold"
                 android:textColor="#000000"
@@ -213,7 +213,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Gói Premium có gì hay?\n\nVí dụ như bạn đang muốn tìm cách làm bánh quy ngon. \nBình thường, khi tìm kiếm trên CookEasy, món bánh quy mới đăng gần đó nhất sẽ hiện ra đầu tiên. \nVới gói Premium, món bánh quy được cộng đồng yêu thích nhất với tỷ lệ thành công cao nhất sẽ hiện ra đầu tiên. \nNhư thế, khả năng tìm ra món bánh quy ngon nhất và làm ra được những cái bánh quy thơm ngon đó của bạn sẽ cao hơn."
+                android:text="Gói Premium có gì hay?\n\nVí dụ như bạn đang muốn tìm cách làm bánh quy ngon. \nBình thường, khi tìm kiếm trên ChefAI, món bánh quy mới đăng gần đó nhất sẽ hiện ra đầu tiên. \nVới gói Premium, món bánh quy được cộng đồng yêu thích nhất với tỷ lệ thành công cao nhất sẽ hiện ra đầu tiên. \nNhư thế, khả năng tìm ra món bánh quy ngon nhất và làm ra được những cái bánh quy thơm ngon đó của bạn sẽ cao hơn."
                 android:textSize="16sp"
                 android:textColor="#444444"
                 android:background="#FFFF"

@@ -6,7 +6,6 @@ import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import com.android.cookeasy.R
 
 class AIRecipeDetailActivity : AppCompatActivity() {
 
@@ -21,7 +20,7 @@ class AIRecipeDetailActivity : AppCompatActivity() {
         val tvIngredients = findViewById<TextView>(R.id.tvIngredients)
         val tvSteps = findViewById<TextView>(R.id.tvSteps)
 
-        // 👉 Nhận dữ liệu từ Intent
+        // 👉 Nhận dữ liệu
         val name = intent.getStringExtra("name")
         val origin = intent.getStringExtra("origin")
         val calories = intent.getStringExtra("calories")
@@ -29,18 +28,43 @@ class AIRecipeDetailActivity : AppCompatActivity() {
         val steps = intent.getStringArrayListExtra("steps")
         val imageUri = intent.getStringExtra("imageUri")
 
+        // 👉 Back
         val btnBack = findViewById<ImageButton>(R.id.btnBack)
+
         btnBack.setOnClickListener {
             finish()
         }
 
-        // 👉 Set UI
-        img.setImageURI(Uri.parse(imageUri))
-        tvName.text = name
-        tvOrigin.text = "Nguồn gốc: $origin"
-        tvCalories.text = "Calo: $calories"
+        // 👉 Set ảnh
+        if (!imageUri.isNullOrEmpty()) {
+            img.setImageURI(Uri.parse(imageUri))
+        }
 
-        tvIngredients.text = ingredients?.joinToString("\n") { "- $it" }
-        tvSteps.text = steps?.joinToString("\n\n") { "👉 $it" }
+        // 👉 Set text
+        tvName.text = name ?: "Unknown Dish"
+
+        tvOrigin.text =
+            if (!origin.isNullOrEmpty())
+                "🌍 $origin"
+            else
+                "🌍 Không rõ nguồn gốc"
+
+        tvCalories.text =
+            if (!calories.isNullOrEmpty())
+                "🔥 $calories"
+            else
+                "🔥 Không có thông tin calo"
+
+        // 👉 Ingredients
+        tvIngredients.text =
+            ingredients?.joinToString("\n\n") {
+                "• $it"
+            } ?: "Không có nguyên liệu"
+
+        // 👉 Steps
+        tvSteps.text =
+            steps?.joinToString("\n\n") {
+                "👉 $it"
+            } ?: "Không có hướng dẫn"
     }
 }
